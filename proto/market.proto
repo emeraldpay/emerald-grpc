@@ -6,6 +6,8 @@ import "common.proto";
 service Market {
     rpc GetRates (GetRatesRequest) returns (GetRatesResponse) {}
     rpc GetRateSeries (GetRateSeriesRequest) returns (GetRateSeriesResponse) {}
+    // the current rate of the pair, and then its updates as they are aggregated
+    rpc SubscribeRate (SubscribeRateRequest) returns (stream Rate) {}
 }
 
 message GetRatesRequest {
@@ -56,6 +58,10 @@ message GetRateSeriesRequest {
     uint64 from_timestamp = 3;
     // timestamp in milliseconds since epoch (UTC) inclusive (0 means current time)
     uint64 to_timestamp = 4;
+}
+
+message SubscribeRateRequest {
+    Pair pair = 1;
 }
 
 enum Granularity {
