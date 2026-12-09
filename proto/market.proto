@@ -4,13 +4,31 @@ option java_package = "io.emeraldpay.api.proto";
 import "common.proto";
 
 service Market {
-    rpc GetRates (GetRatesRequest) returns (GetRatesResponse) {}
+    // the rate of a single pair, NOT_FOUND when the pair or its rate is not available
+    rpc GetRate (GetRateRequest) returns (Rate) {}
+    // deprecated: use GetRate, as GetRates omits pairs without a rate from the response instead of an error
+    rpc GetRates (GetRatesRequest) returns (GetRatesResponse) {
+        option deprecated = true;
+    }
     rpc GetRateSeries (GetRateSeriesRequest) returns (GetRateSeriesResponse) {}
     // the current rate of the pair, and then its updates as they are aggregated
     rpc SubscribeRate (SubscribeRateRequest) returns (stream Rate) {}
 }
 
+message GetRateRequest {
+    Pair pair = 1;
+    // get the rate at a specific timestamp/block timestamp, if not set - get the current rate
+    oneof at_ref_type {
+        // timestamp in milliseconds since epoch (UTC)
+        uint64 timestamp = 2;
+        // reference to a block
+        BlockRef block = 3;
+    }
+}
+
 message GetRatesRequest {
+    option deprecated = true;
+
     repeated Pair pairs = 2;
     // get rates at a specific timestamp/block timestamp, if not set - get current rates
     oneof at_ref_type {
@@ -33,6 +51,7 @@ message Pair {
 }
 
 message GetRatesResponse {
+    option deprecated = true;
     repeated Rate rates = 1;
 }
 
@@ -45,6 +64,7 @@ message Rate {
         string target = 2;
         Erc20Asset erc20_target = 5;
     }
+    // rate as a string to preserve precision, e.g. "0.000000000000000001"
     string rate = 3;
     // rate timestamp in milliseconds since epoch (UTC)
     uint64 timestamp = 6;
